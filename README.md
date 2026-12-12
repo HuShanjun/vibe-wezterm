@@ -1,8 +1,32 @@
 # WezTerm 配置说明
 
-路径：`C:\Users\Administrator\.config\wezterm\`
+放置路径（三平台统一，`~` 代表用户主目录）：
+
+| 系统 | 路径 |
+| --- | --- |
+| Windows | `C:\Users\<用户名>\.config\wezterm\` |
+| macOS | `~/.config/wezterm/` |
+| Linux | `~/.config/wezterm/` |
 
 模块化配置，改哪个功能就打开哪个文件。保存后自动生效（自动重载已开启），也可在任何窗口按 `Ctrl+Shift+R` 手动重载。
+
+## 新机器部署
+
+```bash
+git clone https://github.com/HuShanjun/vibe-wezterm.git ~/.config/wezterm
+```
+
+Windows PowerShell 下等价写法：
+
+```powershell
+git clone https://github.com/HuShanjun/vibe-wezterm.git "$env:USERPROFILE\.config\wezterm"
+```
+
+然后装好 WezTerm 直接启动即可，字体已随仓库带过去（`font_dirs` 指向配置目录下的 `fonts/`，无需安装到系统）。首次 clone 约 83 MB，主要是 4 个 Maple Mono NF CN 字重（80 MB）。
+
+配置本身不含任何机器相关硬编码：入口文件按 `wezterm.config_file 所在目录 → config_dir → ~/.config/wezterm` 依次探测，取第一个含 `config/constants.lua` 的目录作为根，所以 clone 到哪个用户名下都能正确找到模块、字体和背景图。
+
+需要版本 ≥ 20220905（用到了 `cell_width` 等选项）；更老的版本会报无效字段。
 
 ## 目录结构
 
@@ -85,5 +109,10 @@
 
 ## 排错
 
-- **报错 `Error opening C:\Users\Administrator\.wezterm.lua: os error 2`**：这是旧版单文件配置被改名为 `.wezterm.lua.bak` 后，已经打开的 WezTerm 窗口自动重载配置时找不到文件的结果。现在 `C:\Users\Administrator\.wezterm.lua` 放了一个 3 行兼容入口，会转去加载 `.config/wezterm/wezterm.lua`，报错不会再出现。关掉所有 WezTerm 窗口（含托盘常驻）再打开即可。
+- **输入时屏幕自动向上滚一行**：不是 WezTerm 的问题，是 nushell 的 OSC 133/633 语义标记触发老版本 WezTerm 重绘缺陷。在 `config.nu` 里加：
+  ```nu
+  $env.config = ($env.config | upsert shell_integration.osc133 false | upsert shell_integration.osc633 false)
+  ```
+- **窗口没有最小化/最大化/关闭按钮**：`window_decorations` 被设成了 `"RESIZE"`，改成 `"TITLE | RESIZE"`。
+- **报错 `Error opening <某个路径>.lua: os error 2`**：那个路径的配置文件被删/改名了，但已运行的窗口还在自动重载它。关掉所有 WezTerm 窗口（含托盘常驻）重开，或把该路径恢复。
 - **配置文件路径的解析**：入口文件会依次探测 `wezterm.config_file` 所在目录 → `wezterm.config_dir` → `~/.config/wezterm`，取第一个包含 `config/constants.lua` 的目录作为配置根，所以从哪个入口加载都能正确找到模块、字体和背景图。
