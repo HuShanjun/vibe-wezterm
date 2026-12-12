@@ -1,0 +1,7 @@
+* text=auto
+*.lua text
+*.md text
+*.nu text
+*.ttf binary
+*.jpg binary
+*.png binary
