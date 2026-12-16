@@ -39,29 +39,42 @@ local function is_real_path(line)
 end
 
 -- 命令是否存在（结果缓存，配置期间只探测一次）
-local cache = {}
-function M.command_exists(exe)
-	if cache[exe] ~= nil then
-		return cache[exe]
+local path_cache = {}
+
+-- 返回命令的绝对路径，找不到返回 nil
+function M.find_command(exe)
+	if path_cache[exe] ~= nil then
+		return path_cache[exe] or nil
 	end
-	local result = false
+	local found = nil
 	if M.is_windows then
 		local ok, stdout = wezterm.run_child_process({ "where", exe })
 		if ok and stdout then
 			for line in stdout:gmatch("[^\r\n]+") do
-				if is_real_path(line) then
-					result = true
+				line = line:gsub("^%s+", ""):gsub("%s+$", "")
+				if line ~= "" and is_real_path(line) then
+					found = line
 					break
 				end
 			end
 		end
 	else
 		local shell = os.getenv("SHELL") or "/bin/sh"
-		local ok = wezterm.run_child_process({ shell, "-lc", "command -v " .. exe })
-		result = ok and true or false
+		local ok, stdout = wezterm.run_child_process({ shell, "-lc", "command -v " .. exe })
+		if ok and stdout then
+			local line = stdout:gsub("^%s+", ""):gsub("%s+$", "")
+			if line ~= "" then
+				found = line
+			end
+		end
 	end
-	cache[exe] = result
-	return result
+	path_cache[exe] = found or false
+	return found
+end
+
+-- 命令是否存在
+function M.command_exists(exe)
+	return M.find_command(exe) ~= nil
 end
 
 -- 列出目录下的图片文件（绝对路径，已排序）

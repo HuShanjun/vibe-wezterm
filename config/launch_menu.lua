@@ -23,6 +23,12 @@ end
 function M.apply(config)
 	local menu = {}
 
+	-- nushell 优先列在最前（默认 shell）
+	local nu = utils.find_command("nu.exe") or utils.find_command("nu")
+	if nu then
+		table.insert(menu, { label = "Nushell", args = { nu, "-l" } })
+	end
+
 	if utils.is_windows then
 		add(menu, "PowerShell 7 (pwsh)", "pwsh.exe", { "pwsh.exe", "-NoLogo" })
 		add(menu, "Windows PowerShell", "powershell.exe", { "powershell.exe", "-NoLogo" })

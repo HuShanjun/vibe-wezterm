@@ -102,7 +102,7 @@ git clone https://github.com/HuShanjun/vibe-wezterm.git "$env:USERPROFILE\.confi
 - **SSH**：`config/ssh_domains.lua` 里加 `{ name = ..., remote_address = ..., username = ... }`，按 `Leader o` 连接。
 
 ## 与文章配置的差异（受本机环境与版本限制）
-- **PowerShell 7 未安装**：`shell.lua` 自动回退到系统自带 `powershell.exe`。装好 pwsh 后无需改配置，重启即用 pwsh。
+- **默认 Shell**：优先 nushell（`nu -l`）；找不到时 Windows 回退 `pwsh` → `powershell.exe`，Unix 回退 `zsh` → `bash`。全部用 `where` / `command -v` 探测出绝对路径再启动，不依赖 PATH 继承。
 - **WSL 分发版**：本机没有安装任何 WSL 发行版，启动菜单会跳过 WSL 项；以后装了会自动出现。
 - **OSC 52**：当前 WezTerm 版本（20240203）默认开启且没有 `osc52` / `allow_osc52` 配置字段，所以 `advanced.lua` 里没有设置该项，远程 Vim/Helix 直接可用。
 - **渲染后端**：`appearance.lua` 使用 `WebGpu`，本机为 RTX 5070，正常。若出现黑屏/花屏，把它改成 `"OpenGL"` 即可。
